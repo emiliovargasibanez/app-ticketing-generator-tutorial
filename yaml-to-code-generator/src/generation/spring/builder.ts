@@ -250,6 +250,17 @@ function buildServiceMethod(
              `        }\n\n` +
              `        return new CursorPageDTO<>(logs.stream().map(${activityLogEntity.nameCamel}Mapper::toDTO).toList(), nextCursor, hasMore);`;
     }
+  } else if (uc.name === 'get_comments' && commentEntity) {
+    returnType = `List<${commentEntity.namePascal}DTO>`;
+    params = `${pkJavaType} id`;
+    annotations = ['@Transactional(readOnly = true)'];
+    body = `return ${commentEntity.nameCamel}Repository.findByTicketIdOrderByCreatedAtAsc(id).stream().map(${commentEntity.nameCamel}Mapper::toDTO).toList();`;
+  } else if (uc.name === 'get_comments') {
+    // Fallback if comment entity relationship is not found
+    returnType = `List<${entity.namePascal}DTO>`;
+    params = `${pkJavaType} id`;
+    annotations = ['@Transactional(readOnly = true)'];
+    body = `return ${entity.nameCamel}Repository.findAll().stream().map(${entity.nameCamel}Mapper::toDTO).toList();`;
   } else if (category === 'read' && uc.needsId) {
     returnType = `${entity.namePascal}DTO`;
     params = `${pkJavaType} id`;
@@ -482,6 +493,12 @@ function buildEndpoints(entity: EntityDef, ir: IR): SpringEndpoint[] {
         params = `@PathVariable ${pkJavaType} id, @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit, @RequestParam(required = false) String cursor`;
         body = `return ResponseEntity.ok(${entity.nameCamel}Service.${uc.methodName}(id, limit, cursor));`;
       }
+    } else if (uc.name === 'get_comments' && commentEntity) {
+      returnType = `List<${commentEntity.namePascal}DTO>`;
+      body = `return ResponseEntity.ok(${entity.nameCamel}Service.${uc.methodName}(id));`;
+    } else if (uc.name === 'get_comments') {
+      returnType = `List<${entity.namePascal}DTO>`;
+      body = `return ResponseEntity.ok(${entity.nameCamel}Service.${uc.methodName}(id));`;
     }
 
     return {
@@ -529,6 +546,21 @@ function buildRepositoryMethods(entity: EntityDef, ir: IR): SpringRepositoryMeth
       name: 'findByTicketIdAfterCursor',
       signature: `java.util.List<${entity.namePascal}> findByTicketIdAfterCursor(String ticketId, java.time.LocalDateTime cursorCreatedAt, String cursorId, org.springframework.data.domain.Pageable pageable)`,
       isCustom: true,
+    });
+  }
+  // Custom Comment query method for get_comments use case.
+  // The Comment entity has a many_to_one to Ticket via the 'ticket' relationship,
+  // so Spring Data derives: WHERE ticket.id = ? ORDER BY createdAt ASC.
+  const commentHostEntity = ir.entities.find((e: EntityDef) =>
+    e.useCases?.some((uc) => uc.name === 'get_comments')
+  );
+  const commentTargetEntity = commentHostEntity ? findCommentEntity(commentHostEntity, ir) : undefined;
+  const isCommentRepo = commentTargetEntity !== undefined && entity.name === commentTargetEntity.name;
+  if (isCommentRepo) {
+    methods.push({
+      name: 'findByTicketIdOrderByCreatedAtAsc',
+      signature: `List<${entity.namePascal}> findByTicketIdOrderByCreatedAtAsc(String ticketId)`,
+      isCustom: false,
     });
   }
   return methods;

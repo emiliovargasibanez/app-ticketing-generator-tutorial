@@ -271,6 +271,7 @@ function mapActionCategory(uc: UseCaseDef): string {
   if (name === 'assign_user') return 'assign';
   if (name === 'unassign_user') return 'unassign';
   if (name === 'add_comment') return 'comment';
+  if (name === 'get_comments') return 'commentList';
   if (name === 'get_history') return 'history';
   return 'default';
 }
@@ -301,6 +302,7 @@ function buildResponseType(
   activityLogEntity: EntityDef | undefined,
 ): string {
   if (uc.name === 'add_comment' && commentEntity) return commentEntity.namePascal;
+  if (uc.name === 'get_comments' && commentEntity) return `${commentEntity.namePascal}[]`;
   if (uc.name === 'get_history' && activityLogEntity) return `PaginatedResponse<${activityLogEntity.namePascal}>`;
   if (!uc.needsPayload && uc.needsId && uc.httpMethod === 'DELETE') return 'void';
   if (isList) return `${entity.namePascal}[]`;
@@ -312,6 +314,7 @@ function buildParamNames(entity: EntityDef, uc: UseCaseDef): string[] {
   if (uc.name === 'get_by_id') return ['id'];
   if (uc.name === 'create') return ['data'];
   if (uc.name === 'add_comment') return [`${entity.nameCamel}Id`, 'text'];
+  if (uc.name === 'get_comments') return ['entityId'];
   if (uc.name === 'get_history') return ['entityId'];
   if (uc.needsId && uc.needsPayload) {
     if (uc.name === 'update_status') return [`${entity.nameCamel}Id`, 'status'];
@@ -328,6 +331,7 @@ function buildParamTypes(entity: EntityDef, uc: UseCaseDef): string[] {
   if (!uc.needsId && uc.httpMethod === 'GET') return [];
   if (uc.name === 'get_by_id') return ['string'];
   if (uc.name === 'add_comment') return ['string', 'string'];
+  if (uc.name === 'get_comments') return ['string'];
   if (uc.name === 'get_history') return ['string'];
   if (uc.name === 'create') return [`Omit<${entity.namePascal}, 'id' | 'createdAt'>`];
   if (uc.needsId && uc.needsPayload) {
@@ -351,6 +355,7 @@ function buildMethodParams(entity: EntityDef, uc: UseCaseDef): string {
   if (!uc.needsId && uc.httpMethod === 'GET') return '';
   if (uc.name === 'get_by_id') return 'id: string';
   if (uc.name === 'add_comment') return `${entity.nameCamel}Id: string, text: string`;
+  if (uc.name === 'get_comments') return 'entityId: string';
   if (uc.name === 'get_history') return 'entityId: string';
   if (uc.name === 'create') return `data: Omit<${entity.namePascal}, 'id' | 'createdAt'>`;
   if (uc.needsId && uc.needsPayload) {
@@ -570,15 +575,22 @@ function buildStoreActionBody(
     bodyParts.push(
       `  const createdComment = await service.${uc.methodName}(${uc.storeAction.paramNames.join(', ')});`,
     );
-    if (hasCommentSupport) {
-      bodyParts.push(
-        `  if (this.current?.id === ${idParam}) this.current.comments.push(createdComment);`,
-      );
-    }
+      if (hasCommentSupport) {
+        bodyParts.push(
+          `  if (this.current?.id === ${idParam}) this.current.comments.push(createdComment);`,
+        );
+        bodyParts.push(`  this.comments.push(createdComment);`);
+      }
     bodyParts.push(`  return createdComment;`);
     bodyParts.push(
       `} catch (e) { this.error = e instanceof Error ? e.message : 'Error adding comment'; throw e; }`,
     );
+  } else if (actionCategory === 'commentList') {
+    bodyParts.push(`this.error = null;`);
+    bodyParts.push(`this.commentsLoading = true;`);
+    bodyParts.push(`try { this.comments = await service.${uc.methodName}(${uc.storeAction.paramNames.join(', ')}); }`);
+    bodyParts.push(`catch (e) { this.error = e instanceof Error ? e.message : 'Error loading comments'; }`);
+    bodyParts.push(`finally { this.commentsLoading = false; }`);
   } else if (actionCategory === 'history') {
     bodyParts.push(`this.error = null;`);
     bodyParts.push(`if (!this.history) this.history = { entries: [], cursor: null, hasMore: false, loadingInitial: false, loadingMore: false, error: null };`);

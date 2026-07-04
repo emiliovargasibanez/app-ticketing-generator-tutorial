@@ -11,7 +11,7 @@
     "enums": 2,
     "attributes": 27,
     "relationships": 6,
-    "useCases": 12,
+    "useCases": 13,
     "workflows": 0,
     "events": 0,
     "decisions": 0,
@@ -66,13 +66,14 @@
           "target": "ActivityLog"
         }
       ],
-      "useCaseCount": 9,
+      "useCaseCount": 10,
       "useCaseNames": [
         "add_comment",
         "assign_user",
         "create",
         "get_all",
         "get_by_id",
+        "get_comments",
         "get_history",
         "unassign_user",
         "update_priority",
@@ -81,6 +82,7 @@
       "useCaseCategories": {
         "get_all": "read",
         "get_by_id": "read",
+        "get_comments": "read",
         "create": "create",
         "update_status": "update",
         "update_priority": "update",

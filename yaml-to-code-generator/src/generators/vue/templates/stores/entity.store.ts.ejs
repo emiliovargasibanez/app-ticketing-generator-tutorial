@@ -45,6 +45,11 @@ interface <%= entity.namePascal %>State {
 <% if (gen?.hasActivityLog) { %>
   history?: HistoryState;
 <% } %>
+<% if (gen?.hasCommentSupport && gen?.commentEntity) { %>
+  comments: <%= gen.commentEntity.namePascal %>[];
+  commentsLoading: boolean;
+  commentsError: string | null;
+<% } %>
 }
 
 export const use<%= entity.namePascal %>Store = defineStore('<%= entity.nameCamel %>', {
@@ -52,7 +57,12 @@ export const use<%= entity.namePascal %>Store = defineStore('<%= entity.nameCame
     <%= stateList %>: [],
     <%= stateSelected %>: null,
     loading: false,
-    error: null
+    error: null,
+<% if (gen?.hasCommentSupport && gen?.commentEntity) { %>
+    comments: [],
+    commentsLoading: false,
+    commentsError: null,
+<% } %>
   }),
 
   actions: {

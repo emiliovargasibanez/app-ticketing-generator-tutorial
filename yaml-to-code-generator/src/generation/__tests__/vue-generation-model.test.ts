@@ -108,6 +108,7 @@ describe('Vue Generation Model', () => {
       create: 'create',
       get_all: 'read',
       get_by_id: 'readById',
+      get_comments: 'commentList',
       get_history: 'history',
       unassign_user: 'unassign',
       update_priority: 'updatePriority',

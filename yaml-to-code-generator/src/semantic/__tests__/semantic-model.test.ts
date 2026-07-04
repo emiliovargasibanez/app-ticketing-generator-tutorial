@@ -72,7 +72,7 @@ describe('Resolver — Symbol resolution', () => {
 
   it('resolves use cases with categories', () => {
     const ticket = domain.entities.find((e) => e.name === 'Ticket')!;
-    expect(ticket.useCases).toHaveLength(9);
+    expect(ticket.useCases).toHaveLength(10);
 
     const getAll = ticket.useCases.find((u) => u.name === 'get_all')!;
     expect(getAll.category).toBe('read');
@@ -223,7 +223,7 @@ describe('Semantic Model Snapshot', () => {
     expect(ticket.stereotype).toBe('aggregate_root');
     expect(ticket.attributeCount).toBe(8);
     expect(ticket.relationshipCount).toBe(3);
-    expect(ticket.useCaseCount).toBe(9);
+    expect(ticket.useCaseCount).toBe(10);
     expect(ticket.pkType).toBe('String');
     expect(ticket.attributes).toBeDefined();
     const statusAttr = ticket.attributes.find((a: any) => a.name === 'status');
