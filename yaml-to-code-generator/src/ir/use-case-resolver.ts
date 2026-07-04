@@ -86,6 +86,14 @@ const USE_CASE_MAP: Record<string, UseCaseTemplate> = {
     pathSuffix: '/{id}/comments',
     actionLabel: 'Add comment',
   },
+  get_comments: {
+    methodName: 'getComments',
+    httpMethod: 'GET',
+    needsPayload: false,
+    needsId: true,
+    pathSuffix: '/{id}/comments',
+    actionLabel: 'Get comments',
+  },
   delete: {
     methodName: 'delete',
     httpMethod: 'DELETE',
