@@ -579,6 +579,7 @@ function buildStoreActionBody(
         bodyParts.push(
           `  if (this.current?.id === ${idParam}) this.current.comments.push(createdComment);`,
         );
+        bodyParts.push(`  ${entityVar}.comments.push(createdComment);`);
         bodyParts.push(`  this.comments.push(createdComment);`);
       }
     bodyParts.push(`  return createdComment;`);
