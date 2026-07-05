@@ -67,7 +67,7 @@ onMounted(async () => {
   await loadActivity();
 <% } %>
 <% if (gen?.hasCommentSupport) { %>
-  await store.getComments(<%= selected %>.id);
+  if (<%= selected %>) await store.getComments(<%= selected %>.id);
 <% } %>
 });
 
@@ -77,7 +77,7 @@ watch(() => route.params.id, async (id) => {
   await loadActivity();
 <% } %>
 <% if (gen?.hasCommentSupport) { %>
-  await store.getComments(<%= selected %>.id);
+  if (<%= selected %>) await store.getComments(<%= selected %>.id);
 <% } %>
 });
 
@@ -87,7 +87,7 @@ async function retryLoad() {
   await loadActivity();
 <% } %>
 <% if (gen?.hasCommentSupport) { %>
-  await store.getComments(<%= selected %>.id);
+  if (<%= selected %>) await store.getComments(<%= selected %>.id);
 <% } %>
 }
 <% if (gen?.transitions && Object.keys(gen.transitions).length > 0) { %>
