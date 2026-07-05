@@ -66,6 +66,7 @@ describe('Vue Golden Master', () => {
       'fetchNextPage',
       'getAll',
       'getById',
+      'getComments',
       'getHistory',
       'unassignUser',
       'updatePriority',

@@ -31,6 +31,9 @@ import EmptyState from '../components/EmptyState.vue';
 <% if (gen?.hasActivityLog) { %>
 import ActivityTimeline from '../components/ActivityTimeline.vue';
 <% } %>
+<% if (gen?.hasCommentSupport) { %>
+import CommentSection from '../components/CommentSection.vue';
+<% } %>
 <% if (gen?.transitions && Object.keys(gen.transitions).length > 0) { %>
 import { computed, ref } from 'vue';
 import { VALID_TRANSITIONS } from '../stores/<%= entity.nameCamel %>.store';
@@ -63,6 +66,9 @@ onMounted(async () => {
 <% if (gen?.hasActivityLog) { %>
   await loadActivity();
 <% } %>
+<% if (gen?.hasCommentSupport) { %>
+  if (<%= selected %>) await store.getComments(<%= selected %>.id);
+<% } %>
 });
 
 watch(() => route.params.id, async (id) => {
@@ -70,12 +76,18 @@ watch(() => route.params.id, async (id) => {
 <% if (gen?.hasActivityLog) { %>
   await loadActivity();
 <% } %>
+<% if (gen?.hasCommentSupport) { %>
+  if (<%= selected %>) await store.getComments(<%= selected %>.id);
+<% } %>
 });
 
 async function retryLoad() {
   await loadEntity(route.params.id as string);
 <% if (gen?.hasActivityLog) { %>
   await loadActivity();
+<% } %>
+<% if (gen?.hasCommentSupport) { %>
+  if (<%= selected %>) await store.getComments(<%= selected %>.id);
 <% } %>
 }
 <% if (gen?.transitions && Object.keys(gen.transitions).length > 0) { %>
@@ -167,6 +179,12 @@ async function handleStatusChange() {
         <ActivityTimeline
           :entity-id="<%= selected %>.id"
         />
+      </section>
+<% } %>
+<% if (gen?.hasCommentSupport) { %>
+      <section class="comments-section">
+        <h2>Comments</h2>
+        <CommentSection :entity-id="<%= selected %>.id" />
       </section>
 <% } %>
 <% if (gen?.transitions && Object.keys(gen.transitions).length > 0) { %>
@@ -264,5 +282,10 @@ async function handleStatusChange() {
   color: var(--color-danger, #dc3545);
   font-size: var(--font-size-sm, 0.85em);
   margin: 0;
+}
+
+/* Comment section */
+.comments-section {
+  margin-top: var(--space-xl, 20px);
 }
 </style>

@@ -120,6 +120,7 @@ entities:
       - assign_user
       - unassign_user
       - add_comment
+      - get_comments
       - get_history
     transitions:
       OPEN: [IN_PROGRESS, CLOSED]
